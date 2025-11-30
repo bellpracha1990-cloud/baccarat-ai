@@ -1,0 +1,846 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <title>AI Baccarat Analyzer</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-gradient: linear-gradient(135deg, #0f172a, #1e293b);
+      --card-bg: #020617;
+      --card-border: #1f2937;
+      --accent-warn: #f97316;
+      --text-main: #e5e7eb;
+      --text-sub: #9ca3af;
+      --chip-bg: #111827;
+      --chip-border: #374151;
+      --shadow-soft: 0 18px 40px rgba(0,0,0,0.45);
+      --radius-lg: 18px;
+      --radius-pill: 999px;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: var(--bg-gradient);
+      font-family: "Prompt", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      color: var(--text-main);
+      display: flex;
+      align-items: stretch;
+      justify-content: center;
+      padding: 24px;
+    }
+
+    .app {
+      width: 100%;
+      max-width: 1120px;
+      background: radial-gradient(circle at top left, rgba(56,189,248,0.18), transparent 55%),
+                  radial-gradient(circle at bottom right, rgba(244,114,182,0.18), transparent 55%),
+                  #020617f8;
+      border-radius: 26px;
+      padding: 20px 22px;
+      border: 1px solid rgba(148,163,184,0.2);
+      box-shadow: var(--shadow-soft);
+      backdrop-filter: blur(16px);
+    }
+
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 18px;
+    }
+
+    .title-block h1 {
+      font-size: 22px;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .title-badge {
+      font-size: 11px;
+      padding: 3px 9px;
+      border-radius: var(--radius-pill);
+      background: rgba(34,197,94,0.12);
+      border: 1px solid rgba(34,197,94,0.4);
+      color: #bbf7d0;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+
+    .subtitle {
+      font-size: 12px;
+      color: var(--text-sub);
+      margin-top: 4px;
+    }
+
+    .pill-note {
+      font-size: 11px;
+      color: #e5e7eb;
+      background: rgba(15,23,42,0.85);
+      border-radius: var(--radius-pill);
+      padding: 6px 10px;
+      border: 1px solid rgba(148,163,184,0.4);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .pill-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 999px;
+      background: #22c55e;
+      box-shadow: 0 0 12px rgba(34,197,94,0.7);
+    }
+
+    main {
+      display: grid;
+      grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+      gap: 16px;
+    }
+
+    @media (max-width: 900px) {
+      main { grid-template-columns: 1fr; }
+    }
+
+    .card {
+      background: radial-gradient(circle at top, rgba(15,23,42,0.8), rgba(15,23,42,0.95));
+      border-radius: var(--radius-lg);
+      padding: 16px 18px;
+      border: 1px solid var(--card-border);
+      box-shadow: 0 14px 30px rgba(0,0,0,0.5);
+    }
+
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+      gap: 8px;
+    }
+
+    .card-title {
+      font-size: 14px;
+      font-weight: 500;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .card-title span.icon {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 20px;
+      height: 20px;
+      border-radius: 8px;
+      background: rgba(15,23,42,0.95);
+      border: 1px solid rgba(148,163,184,0.4);
+      font-size: 12px;
+    }
+
+    .card-subtitle {
+      font-size: 11px;
+      color: var(--text-sub);
+    }
+
+    .controls {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .predict-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .predict-label {
+      font-size: 12px;
+      color: var(--text-sub);
+    }
+
+    .predict-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 12px;
+      border-radius: var(--radius-pill);
+      border: 1px solid rgba(148,163,184,0.5);
+      background: rgba(15,23,42,0.9);
+      font-size: 12px;
+    }
+
+    .predict-tag {
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 500;
+    }
+
+    .tag-b {
+      background: rgba(59,130,246,0.15);
+      color: #bfdbfe;
+      border: 1px solid rgba(59,130,246,0.7);
+    }
+
+    .tag-p {
+      background: rgba(34,197,94,0.16);
+      color: #bbf7d0;
+      border: 1px solid rgba(34,197,94,0.7);
+    }
+
+    .tag-none {
+      background: rgba(55,65,81,0.7);
+      color: #e5e7eb;
+      border: 1px solid rgba(75,85,99,0.8);
+    }
+
+    .prediction-accuracy {
+      font-size: 11px;
+      color: var(--text-sub);
+    }
+
+    .btn-row {
+      display: flex;
+      gap: 10px;
+    }
+
+    .btn-main {
+      flex: 1;
+      border: none;
+      border-radius: var(--radius-pill);
+      padding: 10px 16px;
+      font-size: 14px;
+      font-weight: 500;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: transform 0.08s ease, box-shadow 0.12s ease, background 0.12s ease;
+      box-shadow: 0 12px 24px rgba(0,0,0,0.45);
+      color: #f9fafb;
+    }
+
+    .btn-main span.key {
+      font-size: 11px;
+      opacity: 0.8;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: rgba(15,23,42,0.75);
+    }
+
+    /* 🔵 ปุ่ม P = สีน้ำเงิน (ซ้าย) */
+    .btn-main.p {
+      background: radial-gradient(circle at top left, #3b82f6, #1d4ed8);
+    }
+    .btn-main.p:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 18px 32px rgba(37,99,235,0.6);
+    }
+
+    /* 🔴 ปุ่ม B = สีแดง (ขวา) */
+    .btn-main.b {
+      background: radial-gradient(circle at top left, #ef4444, #b91c1c);
+    }
+    .btn-main.b:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 18px 32px rgba(248,113,113,0.6);
+    }
+
+    .btn-main:active {
+      transform: translateY(0px) scale(0.99);
+      box-shadow: 0 10px 20px rgba(0,0,0,0.7);
+    }
+
+    .muted-note {
+      font-size: 11px;
+      color: var(--text-sub);
+      margin-top: 4px;
+    }
+
+    .muted-note span {
+      color: var(--accent-warn);
+      font-weight: 500;
+    }
+
+    .pattern-row {
+      display: flex;
+      align-items: center;
+      justify-content: flex-start;
+      gap: 8px;
+      font-size: 11px;
+      color: var(--text-sub);
+      margin-top: 4px;
+    }
+
+    .pattern-row select {
+      background: rgba(15,23,42,0.95);
+      color: var(--text-main);
+      border-radius: 999px;
+      border: 1px solid rgba(148,163,184,0.6);
+      padding: 3px 10px;
+      font-size: 11px;
+      outline: none;
+      cursor: pointer;
+    }
+
+    .pattern-row label {
+      font-size: 11px;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0,1fr));
+      gap: 10px;
+    }
+
+    .stat-pill {
+      background: rgba(15,23,42,0.95);
+      border-radius: 14px;
+      padding: 8px 10px;
+      border: 1px solid rgba(55,65,81,0.9);
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .stat-label {
+      font-size: 11px;
+      color: var(--text-sub);
+    }
+
+    .stat-value {
+      font-size: 16px;
+      font-weight: 600;
+    }
+
+    .stat-sub {
+      font-size: 11px;
+      color: var(--text-sub);
+    }
+
+    .streak-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .streak-chip {
+      background: #020617;
+      border-radius: var(--radius-pill);
+      border: 1px solid rgba(55,65,81,0.9);
+      padding: 4px 9px;
+      font-size: 11px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .streak-chip span.dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 999px;
+      background: #22c55e;
+    }
+
+    .streak-chip.bad span.dot {
+      background: #f97316;
+    }
+
+    .history {
+      margin-top: 10px;
+      border-radius: 14px;
+      border: 1px solid rgba(55,65,81,0.9);
+      background: radial-gradient(circle at top, #020617, #020617fa);
+      padding: 8px 10px;
+      max-height: 170px;
+      overflow-y: auto;
+      font-size: 11px;
+    }
+
+    .history-title {
+      color: var(--text-sub);
+      margin-bottom: 4px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .history-flow {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+    }
+
+    .chip {
+      padding: 4px 7px;
+      border-radius: 999px;
+      border: 1px solid var(--chip-border);
+      background: var(--chip-bg);
+      font-size: 11px;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .chip.b {
+      border-color: rgba(59,130,246,0.8);
+      color: #bfdbfe;
+    }
+
+    .chip.p {
+      border-color: rgba(34,197,94,0.8);
+      color: #bbf7d0;
+    }
+
+    .chip small {
+      color: var(--text-sub);
+      font-size: 10px;
+    }
+
+    .footer-note {
+      font-size: 10px;
+      color: var(--text-sub);
+      margin-top: 8px;
+      text-align: right;
+    }
+
+    .footer-note span {
+      color: #f97316;
+    }
+
+    .reset-btn {
+      border-radius: 999px;
+      border: 1px solid rgba(148,163,184,0.5);
+      background: rgba(15,23,42,0.85);
+      color: var(--text-sub);
+      font-size: 11px;
+      padding: 4px 9px;
+      cursor: pointer;
+    }
+
+    .reset-btn:hover {
+      background: rgba(31,41,55,0.9);
+      color: #e5e7eb;
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header>
+      <div class="title-block">
+        <h1>
+          🤖 AI Baccarat Analyzer
+          <span class="title-badge">SELF-LEARNING</span>
+        </h1>
+        <div class="subtitle">
+          ระบบจำ pattern จากผลในอดีตเพื่อเดาตาถัดไปแบบอัตโนมัติ (ไม่รวม Tie / เสมอ)
+        </div>
+      </div>
+      <div class="pill-note">
+        <span class="pill-dot"></span>
+        วิเคราะห์เพื่อการเรียนรู้เท่านั้น ไม่รับประกันกำไรจริง
+      </div>
+    </header>
+
+    <main>
+      <!-- LEFT: Controls -->
+      <section class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-title">
+              <span class="icon">🎮</span>
+              บันทึกผล & ให้ AI เรียนรู้
+            </div>
+            <div class="card-subtitle">
+              กดปุ่มตาม “ผลจริง” ที่ออกแต่ละตา (กดเฉพาะ Banker / Player)
+            </div>
+          </div>
+        </div>
+
+        <div class="controls">
+          <div class="predict-row">
+            <div>
+              <div class="predict-label">การคาดการณ์ตาถัดไปของ AI (ไม่รวม Tie)</div>
+              <div class="prediction-accuracy" id="accuracyText">
+                ความแม่นยำ: ยังไม่มีข้อมูล
+              </div>
+            </div>
+            <div class="predict-chip">
+              <span id="predictTag" class="predict-tag tag-none">ยังไม่มีข้อมูล</span>
+              <span id="predictText">AI กำลังรอข้อมูลมากขึ้น...</span>
+            </div>
+          </div>
+
+          <!-- เลือกความยาว Pattern -->
+          <div class="pattern-row">
+            <label for="patternSelect">ความยาว pattern ที่ใช้เรียนรู้:</label>
+            <select id="patternSelect" onchange="onPatternChange()">
+              <option value="3" selected>3 ตา</option>
+              <option value="4">4 ตา</option>
+              <option value="5">5 ตา</option>
+              <option value="6">6 ตา</option>
+            </select>
+            <span style="opacity:.7;">(ยิ่งยาว ยิ่งละเอียด แต่ต้องใช้ข้อมูลมากขึ้น)</span>
+          </div>
+
+          <!-- ปุ่ม P ซ้าย / B ขวา -->
+          <div class="btn-row">
+            <button class="btn-main p" onclick="recordOutcome('P')">
+              <span>Player ชนะ (P)</span>
+              <span class="key">กดเมื่อออก P</span>
+            </button>
+            <button class="btn-main b" onclick="recordOutcome('B')">
+              <span>Banker ชนะ (B)</span>
+              <span class="key">กดเมื่อออก B</span>
+            </button>
+          </div>
+
+          <div class="muted-note">
+            ระบบจะ <span>ไม่บันทึก Tie (เสมอ)</span> ให้ข้ามตาเสมอไปเลย ไม่ต้องกดอะไร
+          </div>
+
+          <div style="margin-top:6px; display:flex; justify-content:space-between; align-items:center; gap:8px;">
+            <div class="card-subtitle">
+              เมื่อมีข้อมูลเพียงพอ AI จะเริ่มจำ pattern และปรับการเดาเองอัตโนมัติ
+            </div>
+            <button class="reset-btn" onclick="resetAll()">รีเซ็ตข้อมูล</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- RIGHT: Stats -->
+      <section class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-title">
+              <span class="icon">📈</span>
+              สถิติ AI & สตรีคถูก/ผิด
+            </div>
+            <div class="card-subtitle">
+              ดูว่าระบบทำนายแม่นแค่ไหน และสตรีคถูก/ผิดยาวสุดเท่าไร
+            </div>
+          </div>
+        </div>
+
+        <div class="stats-grid">
+          <div class="stat-pill">
+            <div class="stat-label">จำนวนรอบทั้งหมด</div>
+            <div class="stat-value" id="totalRounds">0</div>
+            <div class="stat-sub">รอบที่มีการเดาแล้วเปรียบเทียบผล</div>
+          </div>
+          <div class="stat-pill">
+            <div class="stat-label">ความแม่นยำเฉลี่ย</div>
+            <div class="stat-value" id="accuracyPercent">0%</div>
+            <div class="stat-sub">คิดจากเดาถูก / ทั้งหมด</div>
+          </div>
+        </div>
+
+        <div class="streak-row">
+          <div class="streak-chip">
+            <span class="dot"></span>
+            ถูกต่อเนื่องยาวที่สุด:
+            <strong id="maxCorrectStreak">0</strong> ตา
+          </div>
+          <div class="streak-chip bad">
+            <span class="dot"></span>
+            ผิดต่อเนื่องยาวที่สุด:
+            <strong id="maxWrongStreak">0</strong> ตา
+          </div>
+        </div>
+
+        <div class="history">
+          <div class="history-title">
+            <span>ประวัติผล & การเดา (ใหม่ → เก่า)</span>
+          </div>
+          <div class="history-flow" id="historyFlow"></div>
+        </div>
+
+        <div class="footer-note">
+          ใช้เพื่อ <span>การทดลอง / การศึกษา</span> เท่านั้น ไม่ใช่ระบบการันตีกำไรจริง
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    // =============== CONFIG การหมดอายุ (โหมดที่ 2) ===============
+
+    // 👇 แก้วันหมดอายุตรงนี้ได้ตามต้องการ
+    // รูปแบบ: 'YYYY-MM-DD'
+    const FIXED_EXPIRE_DATE = '2025-12-03';
+
+    let appExpired = false;
+
+    function setExpiredUI(message) {
+      if (appExpired) return;
+      appExpired = true;
+
+      // ปิดปุ่มทั้งหมด
+      const buttons = document.querySelectorAll("button");
+      buttons.forEach(btn => { btn.disabled = true; });
+
+      // สร้าง overlay เต็มจอ
+      const overlay = document.createElement("div");
+      overlay.style.position = "fixed";
+      overlay.style.inset = "0";
+      overlay.style.background = "rgba(15,23,42,0.96)";
+      overlay.style.display = "flex";
+      overlay.style.flexDirection = "column";
+      overlay.style.alignItems = "center";
+      overlay.style.justifyContent = "center";
+      overlay.style.zIndex = "9999";
+      overlay.style.color = "#e5e7eb";
+      overlay.style.fontFamily = "'Prompt', system-ui, sans-serif";
+      overlay.style.padding = "16px";
+      overlay.innerHTML = `
+        <div style="
+          max-width:480px;
+          text-align:center;
+          background:rgba(15,23,42,0.95);
+          border-radius:18px;
+          padding:20px 18px;
+          border:1px solid rgba(248,113,113,0.8);
+          box-shadow:0 18px 40px rgba(0,0,0,0.8);
+        ">
+          <div style="font-size:24px; margin-bottom:4px;">⏳ การใช้งานหมดอายุแล้ว</div>
+          <div style="font-size:13px; margin-bottom:10px; color:#9ca3af;">
+            ${message}
+          </div>
+          <div style="font-size:11px; color:#6b7280;">
+            หากต้องการใช้งานต่อ โปรดติดต่อเจ้าของโปรแกรม
+          </div>
+        </div>
+      `;
+      document.body.appendChild(overlay);
+    }
+
+    function checkExpiry() {
+      if (!FIXED_EXPIRE_DATE) return; // ถ้าไม่ตั้งค่า ถือว่าไม่ล็อกวัน
+
+      const now = new Date();
+      const expDate = new Date(FIXED_EXPIRE_DATE + "T23:59:59");
+
+      if (now > expDate) {
+        setExpiredUI("โปรแกรมนี้หมดอายุตามวันที่กำหนดแล้ว (" + FIXED_EXPIRE_DATE + ")");
+      }
+    }
+
+    window.addEventListener("load", checkExpiry);
+
+    // =============== MODEL & STATE (AI) ===============
+
+    let PATTERN_LENGTH = 3;   // เริ่มต้น 3 ตา (เปลี่ยนจาก UI)
+    let history = [];         // เก็บผลจริง B/P
+    const model = {};         // pattern → {B,P}
+
+    let totalRounds = 0;
+    let correctPredictions = 0;
+    let wrongPredictions   = 0;
+    let currentCorrectStreak = 0;
+    let maxCorrectStreak     = 0;
+    let currentWrongStreak   = 0;
+    let maxWrongStreak       = 0;
+    let roundId = 0;
+
+    function getPatternKey(lastN) {
+      if (lastN.length < PATTERN_LENGTH) return null;
+      return lastN.slice(-PATTERN_LENGTH).join("");
+    }
+
+    function updateModel(patternKey, actual) {
+      if (!patternKey) return;
+      if (!model[patternKey]) {
+        model[patternKey] = { B: 0, P: 0 };
+      }
+      model[patternKey][actual] += 1;
+    }
+
+    function getPrediction() {
+      if (history.length < PATTERN_LENGTH) {
+        return null;
+      }
+      const key = getPatternKey(history);
+      const stats = model[key];
+      if (!stats) {
+        return null;
+      }
+      if (stats.B > stats.P) return "B";
+      if (stats.P > stats.B) return "P";
+      // ถ้าเท่ากัน ใช้ผลล่าสุดเป็น bias
+      return history[history.length - 1] || "B";
+    }
+
+    function recordOutcome(side) {
+      if (appExpired) return;            // ถ้าหมดอายุแล้ว ไม่ทำงานต่อ
+      if (side !== "B" && side !== "P") return;
+
+      const predicted = getPrediction();
+
+      // นับสถิติถ้ามีการเดาจริง
+      if (predicted === "B" || predicted === "P") {
+        totalRounds++;
+        if (predicted === side) {
+          correctPredictions++;
+          currentCorrectStreak++;
+          currentWrongStreak = 0;
+          if (currentCorrectStreak > maxCorrectStreak) {
+            maxCorrectStreak = currentCorrectStreak;
+          }
+        } else {
+          wrongPredictions++;
+          currentWrongStreak++;
+          currentCorrectStreak = 0;
+          if (currentWrongStreak > maxWrongStreak) {
+            maxWrongStreak = currentWrongStreak;
+          }
+        }
+      }
+
+      // อัปเดตโมเดลจาก pattern ก่อนหน้า
+      const prevPatternKey = getPatternKey(history);
+      updateModel(prevPatternKey, side);
+
+      // เก็บผลจริง
+      history.push(side);
+      roundId++;
+
+      appendHistoryItem(side, predicted);
+      updateStatsUI();
+      updatePredictionUI();
+    }
+
+    function resetAll() {
+      if (appExpired) return;
+
+      history = [];
+      for (const key in model) {
+        delete model[key];
+      }
+      totalRounds = 0;
+      correctPredictions = 0;
+      wrongPredictions   = 0;
+      currentCorrectStreak = 0;
+      maxCorrectStreak     = 0;
+      currentWrongStreak   = 0;
+      maxWrongStreak       = 0;
+      roundId = 0;
+
+      const flow = document.getElementById("historyFlow");
+      flow.innerHTML = "";
+
+      updateStatsUI();
+      updatePredictionUI();
+    }
+
+    function onPatternChange() {
+      if (appExpired) return;
+      const sel = document.getElementById("patternSelect");
+      const val = parseInt(sel.value, 10);
+      if (!isNaN(val)) {
+        PATTERN_LENGTH = val;
+        updatePredictionUI();
+      }
+    }
+
+    function updateStatsUI() {
+      const totalEl = document.getElementById("totalRounds");
+      const accEl   = document.getElementById("accuracyPercent");
+      const accText = document.getElementById("accuracyText");
+      const maxCS   = document.getElementById("maxCorrectStreak");
+      const maxWS   = document.getElementById("maxWrongStreak");
+
+      totalEl.textContent = totalRounds.toString();
+
+      let accuracy = 0;
+      if (totalRounds > 0) {
+        accuracy = (correctPredictions / totalRounds) * 100;
+      }
+      accEl.textContent = accuracy.toFixed(1) + "%";
+
+      if (totalRounds === 0) {
+        accText.textContent = "ความแม่นยำ: ยังไม่มีข้อมูล";
+      } else {
+        accText.textContent = `ความแม่นยำ: เดาถูก ${correctPredictions} จาก ${totalRounds} รอบ (${accuracy.toFixed(1)}%)`;
+      }
+
+      maxCS.textContent = maxCorrectStreak.toString();
+      maxWS.textContent = maxWrongStreak.toString();
+    }
+
+    function updatePredictionUI() {
+      const tagEl   = document.getElementById("predictTag");
+      const textEl  = document.getElementById("predictText");
+
+      const pred = getPrediction();
+      tagEl.className = "predict-tag";
+
+      if (pred === "B") {
+        tagEl.classList.add("tag-b");
+        tagEl.textContent = "AI → Banker (B)";
+        textEl.textContent = `ใช้ pattern ย้อนหลัง ${PATTERN_LENGTH} ตา: ระบบมองว่า Banker เด่นกว่า`;
+      } else if (pred === "P") {
+        tagEl.classList.add("tag-p");
+        tagEl.textContent = "AI → Player (P)";
+        textEl.textContent = `ใช้ pattern ย้อนหลัง ${PATTERN_LENGTH} ตา: ระบบมองว่า Player เด่นกว่า`;
+      } else {
+        tagEl.classList.add("tag-none");
+        tagEl.textContent = "ยังไม่มีข้อมูลพอ";
+        if (history.length < PATTERN_LENGTH) {
+          textEl.textContent = `ต้องการอย่างน้อย ${PATTERN_LENGTH} ตาเพื่อเริ่มจำ pattern`;
+        } else {
+          textEl.textContent = "กำลังสะสมข้อมูล pattern นี้อยู่ ยังไม่มี bias ชัดเจน";
+        }
+      }
+    }
+
+    function appendHistoryItem(actual, predicted) {
+      const flow = document.getElementById("historyFlow");
+      const chip = document.createElement("div");
+      chip.className = "chip " + (actual === "B" ? "b" : "p");
+
+      const label = actual === "B" ? "B" : "P";
+      const name  = actual === "B" ? "Banker" : "Player";
+
+      const mainSpan = document.createElement("span");
+      mainSpan.textContent = label;
+
+      const sub = document.createElement("small");
+      let text = `#${roundId} : ${name}`;
+      if (predicted === "B" || predicted === "P") {
+        if (predicted === actual) {
+          text += " • AI: ✅ ถูก";
+        } else {
+          text += " • AI: ❌ ผิด";
+        }
+      } else {
+        text += " • AI: - (ยังไม่เดา)";
+      }
+      sub.textContent = text;
+
+      chip.appendChild(mainSpan);
+      chip.appendChild(sub);
+
+      flow.insertBefore(chip, flow.firstChild);
+    }
+
+    // init UI
+    updateStatsUI();
+    updatePredictionUI();
+  </script>
+</body>
+</html>
